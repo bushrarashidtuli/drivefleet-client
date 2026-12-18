@@ -27,15 +27,23 @@ function MyAddedCars() {
   };
 
   const handleDelete = (id) => {
-    const updatedCars = cars.filter((car) => car.id !== id);
+  const car = cars.find((item) => item.id === id);
 
-    saveCars(updatedCars);
-    setMessage("Car deleted successfully!");
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${car?.carName}?`
+  );
 
-    if (editingCar?.id === id) {
-      setEditingCar(null);
-    }
-  };
+  if (!confirmed) return;
+
+  const updatedCars = cars.filter((item) => item.id !== id);
+
+  saveCars(updatedCars);
+  setMessage("Car deleted successfully!");
+
+  if (editingCar?.id === id) {
+    setEditingCar(null);
+  }
+};
 
   const handleEdit = (car) => {
     setEditingCar({ ...car });
