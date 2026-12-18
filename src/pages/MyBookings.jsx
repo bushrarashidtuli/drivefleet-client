@@ -30,6 +30,29 @@ function MyBookings() {
     setBookings(updatedBookings);
   };
 
+  const formatDate = (date) => {
+    if (!date) return "Not available";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString(
+      "en-US",
+      {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }
+    );
+  };
+
+  const formatBookingDate = (date) => {
+    if (!date) return "Not available";
+
+    return new Date(date).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
   return (
     <section className="section-padding">
       <div className="container">
@@ -67,16 +90,39 @@ function MyBookings() {
 
                   <h3>{booking.carName}</h3>
 
+                  <div className="booking-status-row">
+                    <span className="booking-status-label">
+                      Booking Status
+                    </span>
+
+                    <span
+                      className={`booking-status ${
+                        booking.status === "Cancelled"
+                          ? "status-cancelled"
+                          : "status-confirmed"
+                      }`}
+                    >
+                      {booking.status || "Confirmed"}
+                    </span>
+                  </div>
+
                   <p>
-                    Pickup: {booking.pickupDate}
+                    <strong>Booking Date:</strong>{" "}
+                    {formatBookingDate(booking.bookingDate)}
                   </p>
 
                   <p>
-                    Return: {booking.returnDate}
+                    <strong>Pickup:</strong>{" "}
+                    {formatDate(booking.pickupDate)}
                   </p>
 
                   <p>
-                    Driver:{" "}
+                    <strong>Return:</strong>{" "}
+                    {formatDate(booking.returnDate)}
+                  </p>
+
+                  <p>
+                    <strong>Driver:</strong>{" "}
                     {booking.driverNeeded === "yes"
                       ? "Required"
                       : "Not required"}
@@ -84,14 +130,10 @@ function MyBookings() {
 
                   {booking.specialNote && (
                     <p>
-                      Special Note: {booking.specialNote}
+                      <strong>Special Note:</strong>{" "}
+                      {booking.specialNote}
                     </p>
                   )}
-
-                  <p>
-                    Booking Status:{" "}
-                    <strong>{booking.status}</strong>
-                  </p>
 
                   <div className="booking-cost-details">
                     <p>

@@ -1082,3 +1082,35 @@ button:disabled {
   color: #1d4ed8;
   font-size: 18px;
 }
+
+/* Booking Status Badges */
+.booking-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.booking-status-label {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.booking-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-confirmed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
