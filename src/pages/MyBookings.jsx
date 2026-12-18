@@ -6,6 +6,15 @@ import { useAuth } from "../context/AuthContext";
 function MyBookings() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
+  const totalBookings = bookings.length;
+
+const confirmedBookings = bookings.filter(
+  (booking) => booking.status !== "Cancelled"
+).length;
+
+const cancelledBookings = bookings.filter(
+  (booking) => booking.status === "Cancelled"
+).length;
 
   useEffect(() => {
     const savedBookings = JSON.parse(
@@ -61,6 +70,23 @@ function MyBookings() {
         <p className="section-description">
           View and manage your car rental bookings.
         </p>
+
+        <div className="booking-summary">
+  <div className="booking-summary-card">
+    <h3>Total Bookings</h3>
+    <p>{totalBookings}</p>
+  </div>
+
+  <div className="booking-summary-card">
+    <h3>Confirmed Bookings</h3>
+    <p>{confirmedBookings}</p>
+  </div>
+
+  <div className="booking-summary-card">
+    <h3>Cancelled Bookings</h3>
+    <p>{cancelledBookings}</p>
+  </div>
+</div>
 
         {bookings.length === 0 ? (
           <div className="empty-state">
