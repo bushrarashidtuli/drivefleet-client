@@ -4,37 +4,42 @@ import { Link } from "react-router-dom";
 function Footer() {
   return (
     <footer className="footer" id="contact">
-      <div className="container footer-content">
-        <div className="footer-brand">
-          <Link to="/" className="logo">
-            Drive<span>Fleet</span>
-          </Link>
-          <p>
-            Your journey starts here. Find the perfect car
-            for every trip with DriveFleet.
-          </p>
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <h3>DriveFleet.</h3>
+            <p>
+              Making every journey easier with reliable,
+              affordable, and convenient car rental services.
+            </p>
+          </div>
+
+          <div>
+            <h3>Quick Links</h3>
+            <div className="footer-links">
+              <Link to="/">Home</Link>
+              <Link to="/explore-cars">Explore Cars</Link>
+              <a href="/#features">About Us</a>
+              <a href="/#contact">Contact</a>
+            </div>
+          </div>
+
+          <div>
+            <h3>Contact</h3>
+            <div className="footer-links">
+              <a href="mailto:hello@drivefleet.com">
+                hello@drivefleet.com
+              </a>
+              <a href="mailto:hello@drivefleet.com">
+                Customer Support
+              </a>
+            </div>
+          </div>
         </div>
 
-        <div className="footer-links">
-          <h4>Quick Links</h4>
-          <Link to="/">Home</Link>
-          <Link to="/explore-cars">Explore Cars</Link>
-          <Link to="/login">Login</Link>
-          <Link to="/register">Register</Link>
-        </div>
-
-        <div className="footer-contact">
-          <h4>Contact Us</h4>
-          <p>Email: support@drivefleet.com</p>
-          <p>Phone: +880 1234-567890</p>
-          <p>Location: Bangladesh</p>
-        </div>
-      </div>
-
-      <div className="footer-bottom">
-        <p>
+        <div className="footer-bottom">
           © {new Date().getFullYear()} DriveFleet. All rights reserved.
-        </p>
+        </div>
       </div>
     </footer>
   );

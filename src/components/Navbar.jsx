@@ -1,7 +1,21 @@
 
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { logoutUser } from "../services/authService";
 
 function Navbar() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
   return (
     <header className="navbar">
       <div className="container navbar-inner">
@@ -17,13 +31,31 @@ function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <Link to="/login" className="login-btn">
-            Login
-          </Link>
+          {user ? (
+            <>
+              <span className="user-name">
+                Hi, {user.displayName || user.email}
+              </span>
 
-          <Link to="/register" className="primary-btn">
-            Get Started
-          </Link>
+              <button
+                type="button"
+                className="login-btn"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="login-btn">
+                Login
+              </Link>
+
+              <Link to="/register" className="primary-btn">
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
