@@ -1031,3 +1031,54 @@ button:disabled {
     width: 100%;
   }
 }
+
+
+/* Rental Price Summary */
+.rental-summary {
+  margin: 18px 0;
+  padding: 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+.rental-summary p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.rental-summary h3 {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 18px;
+}
+
+/* Booking Cost Details */
+.booking-cost-details {
+  margin: 18px 0;
+  padding: 15px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+.booking-cost-details p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.booking-cost-details h3 {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 18px;
+}

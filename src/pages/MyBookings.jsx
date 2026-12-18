@@ -93,12 +93,28 @@ function MyBookings() {
                     <strong>{booking.status}</strong>
                   </p>
 
-                  <div className="car-card-bottom">
-                    <span className="car-price">
-                      ${booking.price}
-                      <small> / day</small>
-                    </span>
+                  <div className="booking-cost-details">
+                    <p>
+                      Daily Rate: <strong>${booking.price}</strong>
+                    </p>
 
+                    <p>
+                      Rental Duration:{" "}
+                      <strong>
+                        {booking.rentalDays
+                          ? `${booking.rentalDays} days`
+                          : "Not available"}
+                      </strong>
+                    </p>
+
+                    <h3>
+                      Total: $
+                      {booking.totalPrice ??
+                        booking.price * (booking.rentalDays || 1)}
+                    </h3>
+                  </div>
+
+                  <div className="car-card-bottom">
                     {booking.status !== "Cancelled" && (
                       <button
                         className="delete-btn"
