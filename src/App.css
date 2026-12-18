@@ -957,3 +957,77 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Edit Added Car */
+.edit-car-card {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.edit-car-card h2 {
+  margin-bottom: 22px;
+  color: #0f172a;
+  font-size: 23px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.edit-btn,
+.cancel-edit-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.edit-btn {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.edit-btn:hover {
+  background: #2563eb;
+  color: #fff;
+}
+
+.cancel-edit-btn {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.cancel-edit-btn:hover {
+  background: #cbd5e1;
+}
+
+.car-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .edit-car-card {
+    padding: 20px;
+  }
+
+  .edit-actions {
+    flex-direction: column;
+  }
+
+  .edit-actions button {
+    width: 100%;
+  }
+}
