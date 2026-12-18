@@ -1,10 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { loginUser, googleLogin } from "../services/authService";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const destination = location.state?.from?.pathname || "/";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +21,7 @@ function Login() {
 
     try {
       await loginUser(email, password);
-      navigate("/");
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -32,7 +35,7 @@ function Login() {
 
     try {
       await googleLogin();
-      navigate("/");
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

@@ -28,6 +28,14 @@ function Navbar() {
           <NavLink to="/explore-cars">Explore Cars</NavLink>
           <a href="/#features">Why Choose Us</a>
           <a href="/#contact">Contact</a>
+
+          {user && (
+            <>
+              <NavLink to="/add-car">Add Car</NavLink>
+              <NavLink to="/my-added-cars">My Added Cars</NavLink>
+              <NavLink to="/my-bookings">My Bookings</NavLink>
+            </>
+          )}
         </nav>
 
         <div className="nav-actions">
