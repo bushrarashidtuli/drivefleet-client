@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const cars = [
   {
@@ -73,6 +74,7 @@ const cars = [
 
 function CarDetails() {
   const { id } = useParams();
+  const { user } = useAuth();
 
   const car = cars.find((item) => item.id === Number(id));
 
@@ -95,9 +97,40 @@ function CarDetails() {
       return;
     }
 
+    const storageKey = `drivefleet-bookings-${user.uid}`;
+
+    const savedBookings = JSON.parse(
+      localStorage.getItem(storageKey) || "[]"
+    );
+
+    const newBooking = {
+      id: Date.now(),
+      carId: car.id,
+      carName: car.name,
+      carType: car.type,
+      carImage: car.image,
+      price: car.price,
+      pickupDate,
+      returnDate,
+      driverNeeded,
+      specialNote,
+      status: "Confirmed",
+      bookingDate: new Date().toISOString(),
+    };
+
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify([...savedBookings, newBooking])
+    );
+
     setMessage(
       `Your booking request for ${car.name} has been submitted successfully!`
     );
+
+    setPickupDate("");
+    setReturnDate("");
+    setDriverNeeded("no");
+    setSpecialNote("");
   };
 
   if (!car) {
