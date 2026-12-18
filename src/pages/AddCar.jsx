@@ -1,7 +1,9 @@
 
+import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 
 function AddCar() {
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
     carName: "",
     carImage: "",
@@ -31,7 +33,22 @@ function AddCar() {
       return;
     }
 
-    setMessage(`${formData.carName} has been submitted successfully!`);
+    const savedCars = JSON.parse(
+  localStorage.getItem(`drivefleet-cars-${user.uid}`) || "[]"
+);
+
+const newCar = {
+  ...formData,
+  id: Date.now(),
+  price: Number(formData.price),
+};
+
+localStorage.setItem(
+  `drivefleet-cars-${user.uid}`,
+  JSON.stringify([...savedCars, newCar])
+);
+
+setMessage(`${formData.carName} has been submitted successfully!`);
 
     setFormData({
       carName: "",
