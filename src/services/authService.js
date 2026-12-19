@@ -9,8 +9,32 @@ import {
 
 import { auth, googleProvider } from "../firebase.js";
 
-// Register with email and password
-export const registerUser = async (name, email, password) => {
+const API_URL = "http://localhost:5000";
+
+// Create backend HTTPOnly JWT session
+const createBackendSession = async (user) => {
+  const idToken = await user.getIdToken();
+
+  const response = await fetch(`${API_URL}/api/auth/session`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ idToken }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to create backend session.");
+  }
+
+  return data;
+};
+
+// Register
+export const registerUser = async (name, email, password, photoURL) => {
   const result = await createUserWithEmailAndPassword(
     auth,
     email,
@@ -19,12 +43,13 @@ export const registerUser = async (name, email, password) => {
 
   await updateProfile(result.user, {
     displayName: name,
+    photoURL: photoURL,
   });
 
   return result.user;
 };
 
-// Login with email and password
+// Email login
 export const loginUser = async (email, password) => {
   const result = await signInWithEmailAndPassword(
     auth,
@@ -32,16 +57,32 @@ export const loginUser = async (email, password) => {
     password
   );
 
+  await createBackendSession(result.user);
+
   return result.user;
 };
 
-// Login with Google
+// Google login
 export const googleLogin = async () => {
   const result = await signInWithPopup(auth, googleProvider);
+
+  await createBackendSession(result.user);
+
   return result.user;
 };
 
 // Logout
 export const logoutUser = async () => {
-  await signOut(auth);
+  try {
+    const response = await fetch(`${API_URL}/api/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to end backend session.");
+    }
+  } finally {
+    await signOut(auth);
+  }
 };

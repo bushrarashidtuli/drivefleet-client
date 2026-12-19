@@ -9,6 +9,7 @@ function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [photoURL, setPhotoURL] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -18,7 +19,7 @@ function Register() {
     setLoading(true);
 
     try {
-      await registerUser(name, email, password);
+      await registerUser(name, email, password, photoURL);
       navigate("/login");
     } catch (err) {
       setError(err.message);
@@ -70,6 +71,20 @@ function Register() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create a password (at least 6 characters)"
               minLength={6}
+              pattern="(?=.*[a-z])(?=.*[A-Z]).{6,}"
+              title="Password must contain at least one uppercase letter, one lowercase letter, and 6 characters."
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="photoURL">Photo URL</label>
+            <input
+              type="url"
+              id="photoURL"
+              value={photoURL}
+              onChange={(e) => setPhotoURL(e.target.value)}
+              placeholder="Enter your profile photo URL"
               required
             />
           </div>

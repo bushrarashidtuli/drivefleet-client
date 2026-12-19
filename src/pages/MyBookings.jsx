@@ -1,55 +1,109 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+
+const API_URL = "http://localhost:5000";
 
 function MyBookings() {
-  const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [cancellingId, setCancellingId] = useState(null);
+
   const totalBookings = bookings.length;
 
-const confirmedBookings = bookings.filter(
-  (booking) => booking.status !== "Cancelled"
-).length;
+  const confirmedBookings = bookings.filter(
+    (booking) => booking.status !== "Cancelled"
+  ).length;
 
-const cancelledBookings = bookings.filter(
-  (booking) => booking.status === "Cancelled"
-).length;
+  const cancelledBookings = bookings.filter(
+    (booking) => booking.status === "Cancelled"
+  ).length;
 
+  // Fetch bookings from MongoDB
   useEffect(() => {
-    const savedBookings = JSON.parse(
-      localStorage.getItem(`drivefleet-bookings-${user.uid}`) || "[]"
+    const fetchBookings = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          `${API_URL}/api/bookings/my-bookings`,
+          {
+            credentials: "include",
+            cache: "no-store",
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load bookings.");
+        }
+
+        setBookings(data.bookings || []);
+      } catch (err) {
+        setError(err.message || "Unable to connect to the server.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBookings();
+  }, []);
+
+  // Cancel booking through backend
+  const handleCancel = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to cancel this booking?"
     );
 
-    setBookings(savedBookings);
-  }, [user.uid]);
+    if (!confirmed) return;
 
-  const handleCancel = (id) => {
-    const updatedBookings = bookings.map((booking) =>
-      booking.id === id
-        ? { ...booking, status: "Cancelled" }
-        : booking
-    );
+    try {
+      setCancellingId(id);
+      setMessage("");
+      setError("");
 
-    localStorage.setItem(
-      `drivefleet-bookings-${user.uid}`,
-      JSON.stringify(updatedBookings)
-    );
+      const response = await fetch(
+        `${API_URL}/api/bookings/${id}/cancel`,
+        {
+          method: "PATCH",
+          credentials: "include",
+        }
+      );
 
-    setBookings(updatedBookings);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to cancel booking.");
+      }
+
+      setBookings((previousBookings) =>
+        previousBookings.map((booking) =>
+          booking._id === id
+            ? { ...booking, status: "Cancelled" }
+            : booking
+        )
+      );
+
+      setMessage("Booking cancelled successfully.");
+    } catch (err) {
+      setError(err.message || "Unable to cancel booking.");
+    } finally {
+      setCancellingId(null);
+    }
   };
 
   const formatDate = (date) => {
     if (!date) return "Not available";
 
-    return new Date(`${date}T00:00:00`).toLocaleDateString(
-      "en-US",
-      {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }
-    );
+    return new Date(date).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
   };
 
   const formatBookingDate = (date) => {
@@ -72,23 +126,39 @@ const cancelledBookings = bookings.filter(
         </p>
 
         <div className="booking-summary">
-  <div className="booking-summary-card">
-    <h3>Total Bookings</h3>
-    <p>{totalBookings}</p>
-  </div>
+          <div className="booking-summary-card">
+            <h3>Total Bookings</h3>
+            <p>{totalBookings}</p>
+          </div>
 
-  <div className="booking-summary-card">
-    <h3>Confirmed Bookings</h3>
-    <p>{confirmedBookings}</p>
-  </div>
+          <div className="booking-summary-card">
+            <h3>Confirmed Bookings</h3>
+            <p>{confirmedBookings}</p>
+          </div>
 
-  <div className="booking-summary-card">
-    <h3>Cancelled Bookings</h3>
-    <p>{cancelledBookings}</p>
-  </div>
-</div>
+          <div className="booking-summary-card">
+            <h3>Cancelled Bookings</h3>
+            <p>{cancelledBookings}</p>
+          </div>
+        </div>
 
-        {bookings.length === 0 ? (
+        {loading && (
+          <p className="section-description">Loading your bookings...</p>
+        )}
+
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {message && (
+          <p className="booking-message" role="status">
+            {message}
+          </p>
+        )}
+
+        {!loading && !error && bookings.length === 0 && (
           <div className="empty-state">
             <h3>No bookings yet</h3>
             <p>
@@ -100,20 +170,18 @@ const cancelledBookings = bookings.filter(
               Explore Cars
             </Link>
           </div>
-        ) : (
+        )}
+
+        {!loading && bookings.length > 0 && (
           <div className="my-cars-grid">
             {bookings.map((booking) => (
-              <div className="car-card" key={booking.id}>
+              <div className="car-card" key={booking._id}>
                 <img
                   src={booking.carImage}
                   alt={booking.carName}
                 />
 
                 <div className="car-card-content">
-                  <span className="car-type">
-                    {booking.carType}
-                  </span>
-
                   <h3>{booking.carName}</h3>
 
                   <div className="booking-status-row">
@@ -134,7 +202,7 @@ const cancelledBookings = bookings.filter(
 
                   <p>
                     <strong>Booking Date:</strong>{" "}
-                    {formatBookingDate(booking.bookingDate)}
+                    {formatBookingDate(booking.createdAt)}
                   </p>
 
                   <p>
@@ -168,27 +236,22 @@ const cancelledBookings = bookings.filter(
 
                     <p>
                       Rental Duration:{" "}
-                      <strong>
-                        {booking.rentalDays
-                          ? `${booking.rentalDays} days`
-                          : "Not available"}
-                      </strong>
+                      <strong>{booking.rentalDays} days</strong>
                     </p>
 
-                    <h3>
-                      Total: $
-                      {booking.totalPrice ??
-                        booking.price * (booking.rentalDays || 1)}
-                    </h3>
+                    <h3>Total: ${booking.totalPrice}</h3>
                   </div>
 
                   <div className="car-card-bottom">
                     {booking.status !== "Cancelled" && (
                       <button
                         className="delete-btn"
-                        onClick={() => handleCancel(booking.id)}
+                        onClick={() => handleCancel(booking._id)}
+                        disabled={cancellingId === booking._id}
                       >
-                        Cancel Booking
+                        {cancellingId === booking._id
+                          ? "Cancelling..."
+                          : "Cancel Booking"}
                       </button>
                     )}
                   </div>

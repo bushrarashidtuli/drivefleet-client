@@ -1,79 +1,57 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../App.css";
 
-const cars = [
-  {
-    id: 1,
-    name: "Toyota Camry",
-    type: "Sedan",
-    transmission: "Automatic",
-    seats: 5,
-    price: 65,
-    image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800",
-  },
-  {
-    id: 2,
-    name: "BMW 3 Series",
-    type: "Luxury",
-    transmission: "Automatic",
-    seats: 5,
-    price: 110,
-    image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800",
-  },
-  {
-    id: 3,
-    name: "Honda CR-V",
-    type: "SUV",
-    transmission: "Automatic",
-    seats: 5,
-    price: 85,
-    image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800",
-  },
-  {
-    id: 4,
-    name: "Mercedes-Benz C-Class",
-    type: "Luxury",
-    transmission: "Automatic",
-    seats: 5,
-    price: 125,
-    image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800",
-  },
-  {
-    id: 5,
-    name: "Hyundai Tucson",
-    type: "SUV",
-    transmission: "Automatic",
-    seats: 5,
-    price: 75,
-    image: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=800",
-  },
-  {
-    id: 6,
-    name: "Tesla Model 3",
-    type: "Electric",
-    transmission: "Automatic",
-    seats: 5,
-    price: 100,
-    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800",
-  },
-];
+const API_URL = "http://localhost:5000";
 
 function Home() {
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState("All");
+  const [cars, setCars] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filteredCars = cars.filter((car) => {
-    const matchesName = car.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  // Fetch cars from MongoDB through the backend API
+  useEffect(() => {
+    const fetchCars = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-    const matchesType =
-      selectedType === "All" || car.type === selectedType;
+        const params = new URLSearchParams();
 
-    return matchesName && matchesType;
-  });
+        if (search.trim()) {
+          params.append("search", search.trim());
+        }
+
+        if (selectedType !== "All") {
+          params.append("type", selectedType);
+        }
+
+        const response = await fetch(
+        `${API_URL}/api/cars?${params.toString()}`,
+          {
+            cache: "no-store",
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load cars.");
+        }
+
+        setCars(data.cars || []);
+      } catch (err) {
+        setError(err.message || "Unable to connect to the server.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCars();
+  }, [search, selectedType]);
 
   return (
     <main>
@@ -207,50 +185,61 @@ function Home() {
             </div>
 
             <span className="btn btn-outline">
-              {filteredCars.length} Cars Found
+              {cars.length} Cars Found
             </span>
           </div>
 
-          <div className="cars-grid">
-            {filteredCars.map((car) => (
-              <article className="car-card" key={car.id}>
-                <img
-                  src={car.image}
-                  alt={car.name}
-                  className="car-image"
-                />
-
-                <div className="car-details">
-                  <h3>{car.name}</h3>
-                  <p className="car-type">{car.type}</p>
-
-                  <div className="car-meta">
-                    <span>👥 {car.seats} Seats</span>
-                    <span>⚙ {car.transmission}</span>
-                  </div>
-
-                  <div className="car-footer">
-                    <p className="car-price">
-                      ${car.price}
-                      <span> / day</span>
-                    </p>
-
-                    <Link
-                      to={`/car-details/${car.id}`}
-                      className="btn btn-primary"
-                    >
-                      Book Now
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {filteredCars.length === 0 && (
+          {loading && (
             <p className="section-description">
-              No cars found. Try another search.
+              Loading available cars...
             </p>
+          )}
+
+          {error && (
+            <p className="auth-error">
+              {error}
+            </p>
+          )}
+
+          {!loading && !error && (
+            <>
+              <div className="cars-grid">
+                {cars.map((car) => (
+                  <article className="car-card" key={car._id}>
+                    <img
+                      src={car.carImage}
+                      alt={car.carName}
+                      className="car-image"
+                    />
+
+                    <div className="car-details">
+                      <h3>{car.carName}</h3>
+                      <p className="car-type">{car.carType}</p>
+
+                      <div className="car-footer">
+                        <p className="car-price">
+                          ${car.price}
+                          <span> / day</span>
+                        </p>
+
+                        <Link
+                          to={`/car-details/${car._id}`}
+                          className="btn btn-primary"
+                        >
+                          Book Now
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {cars.length === 0 && (
+                <p className="section-description">
+                  No cars found. Try another search or filter.
+                </p>
+              )}
+            </>
           )}
         </div>
       </section>
