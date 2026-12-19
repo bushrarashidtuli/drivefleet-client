@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../App.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = process.env.API_URL;
 
 function Home() {
   const [search, setSearch] = useState("");

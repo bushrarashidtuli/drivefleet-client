@@ -1,58 +1,69 @@
+const webpack = require("webpack");
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 
-module.exports = {
-  entry: "./src/main.jsx",
+module.exports = (env, argv) => {
+  const isProduction = argv.mode === "production";
 
-  output: {
-    path: path.resolve(__dirname, "dist"),
-    filename: "bundle.js",
-    clean: true,
-  },
+  return {
+    entry: "./src/main.jsx",
 
-  mode: "development",
+    output: {
+      path: path.resolve(__dirname, "dist"),
+      filename: "bundle.js",
+      clean: true,
+      publicPath: "/",
+    },
 
-  devServer: {
-    static: "./dist",
-    port: 5173,
-    open: true,
-    hot: true,
-    historyApiFallback: true,
-  },
+    mode: isProduction ? "production" : "development",
 
-  module: {
-    rules: [
-      {
-        test: /\.jsx?$/,
-        exclude: /node_modules/,
-        use: {
-          loader: "babel-loader",
-          options: {
-            presets: [
-              "@babel/preset-env",
-              ["@babel/preset-react", { runtime: "automatic" }],
-            ],
+    devServer: {
+      static: "./dist",
+      port: 5173,
+      open: true,
+      hot: true,
+      historyApiFallback: true,
+    },
+
+    module: {
+      rules: [
+        {
+          test: /\.jsx?$/,
+          exclude: /node_modules/,
+          use: {
+            loader: "babel-loader",
+            options: {
+              presets: [
+                "@babel/preset-env",
+                ["@babel/preset-react", { runtime: "automatic" }],
+              ],
+            },
           },
         },
-      },
-      {
-        test: /\.css$/,
-        use: ["style-loader", "css-loader"],
-      },
-      {
-        test: /\.(png|jpe?g|gif|svg|webp)$/i,
-        type: "asset/resource",
-      },
+        {
+          test: /\.css$/,
+          use: ["style-loader", "css-loader"],
+        },
+        {
+          test: /\.(png|jpe?g|gif|svg|webp)$/i,
+          type: "asset/resource",
+        },
+      ],
+    },
+
+    resolve: {
+      extensions: [".js", ".jsx"],
+    },
+
+    plugins: [
+      new HtmlWebpackPlugin({
+        template: "./index.html",
+      }),
+      new webpack.DefinePlugin({
+        "process.env.API_URL": JSON.stringify(
+          process.env.API_URL || "http://localhost:5000",
+        ),
+      }),
     ],
-  },
-
-  resolve: {
-    extensions: [".js", ".jsx"],
-  },
-
-  plugins: [
-    new HtmlWebpackPlugin({
-      template: "./index.html",
-    }),
-  ],
+  };
 };

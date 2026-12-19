@@ -1,4 +1,3 @@
-
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -9,7 +8,7 @@ import {
 
 import { auth, googleProvider } from "../firebase.js";
 
-const API_URL = "http://localhost:5000";
+const API_URL = process.env.API_URL;
 
 // Create backend HTTPOnly JWT session
 const createBackendSession = async (user) => {
@@ -35,11 +34,7 @@ const createBackendSession = async (user) => {
 
 // Register
 export const registerUser = async (name, email, password, photoURL) => {
-  const result = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+  const result = await createUserWithEmailAndPassword(auth, email, password);
 
   await updateProfile(result.user, {
     displayName: name,
@@ -51,11 +46,7 @@ export const registerUser = async (name, email, password, photoURL) => {
 
 // Email login
 export const loginUser = async (email, password) => {
-  const result = await signInWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+  const result = await signInWithEmailAndPassword(auth, email, password);
 
   await createBackendSession(result.user);
 
